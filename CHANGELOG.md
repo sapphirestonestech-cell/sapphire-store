@@ -1520,3 +1520,136 @@ clean on all three files.
 - Added `EMAIL_TEST_PAYMENTS=true` to let a test-mode payment send the real
   order emails so the content can be checked without money; stock is still
   never touched. Unset in normal operation, and removed after the check.
+
+
+## 2026-12-10 — Free-text delivery address at checkout
+
+### Added
+
+- **Delivery address field.** Checkout keeps the admin location dropdown and
+  adds a required free-text "Delivery address" input (`src/components/storefront/checkout-form.tsx`).
+  The checkout Delivery section shows the approved note: "Delivery fee is not
+  included. The mode of delivery will be discussed after your order, depending
+  on the preferred method you choose."
+- **Server validation and snapshot.** `parseDeliveryAddress` in
+  `src/lib/orders.ts` trims, collapses whitespace and caps at 300 characters;
+  the value is frozen onto the order as `location.address`
+  (`src/lib/models/order.ts`) and passed through `POST /api/orders`.
+- **Address surfaced downstream:** order confirmation page, track page, admin
+  order detail, admin CSV export, and both order emails. Legacy orders without
+  an address still render the city/region/country line.
+- **Tests:** `src/lib/orders.test.ts` covers trimming, whitespace collapse,
+  empty rejection and the 300-character cap.
+
+### Verified
+
+- `npm run typecheck` clean; `npm test` 121/121; `npm run lint` clean apart from
+  the pre-existing `src/lib/email/queue.ts` warning.
+- Delivery was already excluded from the charged amount (DECISIONS 2026-11-16),
+  re-checked: payments initialize from `amountDueNowMinor`, and
+  `totalMinor`/both due amounts are goods only.
+
+
+## 2026-12-10 — Support contact inside the checkout delivery note
+
+### Added
+
+- The checkout delivery-fee note now ends with "Questions about your order?
+  Chat on WhatsApp or call +234 907 546 6201." — the WhatsApp link pre-fills
+  the support message and the call link is a `tel:+` href that opens the
+  dialler directly (`src/components/storefront/checkout-form.tsx`).
+- `formatSupportNumber` in `src/lib/whatsapp.ts` renders the number for
+  display, with tests in `src/lib/whatsapp.test.ts`.
+- Links render only when a support number is configured, so the note never
+  contains dead links.
+
+### Verified
+
+- `npm run typecheck` clean; `npm test` 130/130; `npm run lint` clean apart
+  from the pre-existing `src/lib/email/queue.ts` warning; note content and
+  `tel:+2349075466201` confirmed in the rendered checkout HTML.
+
+
+## 2026-12-10 — Admin-managed homepage promotions (hero carousel)
+
+### Added
+
+- **Promotions admin page** at `/admin/campaigns` ("Promotions" in the admin
+  sidebar, `src/components/admin/sidebar.tsx`). The owner uploads sale
+  artwork with a name (admin-only), an image description (alt text), an
+  optional clickable link, an optional separate mobile image, a show/hide
+  toggle, and up/down ordering (`src/components/admin/campaigns-manager.tsx`).
+  Images go to the Cloudinary `sapphire/campaigns` folder through the
+  existing upload-signature flow; JPG/PNG/WebP up to 8 MB.
+- **`Campaign` model** (`src/lib/models/campaign.ts`): title, altText,
+  desktopImage, optional mobileImage, optional linkHref, isActive,
+  displayOrder, timestamps, with an `{isActive, displayOrder, createdAt}`
+  index for the storefront read.
+- **Server validation** in `src/lib/admin/campaign-payload.ts` + tests
+  (`campaign-payload.test.ts`): required name/alt/desktop image, image URLs
+  must be app-public paths or `res.cloudinary.com` https URLs, links must be
+  internal `/` paths or http(s) with no embedded credentials, `javascript:`
+  refused, display order 0–9999. PATCH supports partial updates and
+  clearing the mobile image (`null`) or link (`""`).
+- **Storefront hero** (`src/components/storefront/hero-carousel.tsx`,
+  wired through `promo-hero.tsx` on the homepage): **one active promotion is
+  a still hero with no controls**; **two or more become a carousel** with
+  8-second auto-advance, pause on hover/focus/hidden tab, previous/next
+  arrows, slide dots, a pause/play button, swipe navigation, a polite live
+  region announcing the current slide, and full `prefers-reduced-motion`
+  support (no autoplay, no transition). Zero active campaigns fall back to
+  the original brand hero. The whole banner is clickable when a link is set.
+- **Mobile treatment:** square hero on phones. With no separate mobile image
+  uploaded, the desktop artwork is shown as a right-focused square crop
+  (`object-[100%_50%]`), so the sale text stays in frame.
+- **Seed:** `npm run seed:campaign` inserts the launch campaign
+  "End of the Year Sale 2026" (idempotent) pointing at `/shop`, using the
+  supplied artwork at `public/hero/campaigns/end-of-year-sale-2026.jpg`.
+
+### Verified
+
+- `npm run typecheck` clean; `npm test` 130/130; `npm run lint` clean apart
+  from the pre-existing `src/lib/email/queue.ts` warning; `npm run build`
+  compiles all routes including `/admin/campaigns`.
+- API exercised against the dev server as a signed-in admin: validation
+  errors (missing fields, non-Cloudinary image, `javascript:` link) return
+  400 with a plain message; unauthenticated calls return 401; create →
+  patch (order, hide) → delete all work; unknown ids return 404.
+- Visual checks (headless Chrome): admin page renders the form and list with
+  a Live/Hidden badge and the current homepage state line; with two active
+  promotions the homepage shows arrows, dots and the pause button and
+  auto-advanced to slide 2 after 8 s (distinct test image verified); with
+  one active promotion the homepage shows a still hero with no controls;
+  mobile (390 px) shows the square carousel hero.
+
+
+## 2026-12-10 — Shorter promotion hero
+
+### Changed
+
+- The homepage promotion carousel is ~a third shorter: mobile 1:1 → 4:3,
+  desktop 2:1 (760px cap) → 3:1 capped at 480px
+  (`src/components/storefront/hero-carousel.tsx`). Slides crop via
+  `object-cover`; nothing else about the carousel (autoplay, controls,
+  reduced-motion behaviour) changed.
+- The brand hero is untouched, per the client's choice.
+
+### Verified
+
+- `npm run typecheck` clean; rendered homepage HTML on the dev server carries
+  the new aspect classes.
+
+
+## 2026-12-10 — Admin upload guidance matches the new hero crop
+
+### Changed
+
+- The promotion form in admin now asks for a **1920 × 640 px (3:1)** desktop
+  banner and a **1200 × 900 px (4:3)** mobile image, matching the shortened
+  homepage carousel; previews and list thumbnails crop at the same ratios
+  (`src/components/admin/campaigns-manager.tsx`).
+
+### Verified
+
+- `npm run typecheck` clean; `npm run lint` clean apart from the pre-existing
+  `src/lib/email/queue.ts` warning.

@@ -516,3 +516,79 @@ that customers be able to reach support on WhatsApp.
 | — | Which WhatsApp number and message? | **+234 907 546 6201** (`wa.me/2349075466201`), prefilled "Hi Sapphire Stones, I'd like help with my order." |
 | — | Where does WhatsApp appear? | An inline "Chat with support on WhatsApp" link in checkout (before payment) and on the order-confirmation page, plus a right-side floating button on every storefront page. |
 | — | Where is the number configured? | `NEXT_PUBLIC_WHATSAPP_NUMBER` (local `0907…` or international `+234…`; a leading 0 is converted to 234). It is public by design. Unset hides both links rather than rendering a dead link. |
+
+
+## 2026-12-10 — Free-text delivery address at checkout
+
+The client wanted customers to type their own delivery address, with a note that
+delivery is arranged after the order, and asked to confirm delivery is never
+part of the amount paid.
+
+| # | Question | Decision |
+|---|----------|----------|
+| — | How is the delivery location collected? | **Keep the admin location dropdown and add a required free-text "Delivery address" field.** The dropdown still selects an admin-defined location (drives the delivery-days estimate and the back-office fee record); the address is added separately on top, not a replacement. |
+| — | Is the delivery address required? | **Yes.** Server-validated, trimmed, whitespace-collapsed, capped at 300 characters. Snapshotted onto the order (`location.address`) so later edits never change history. |
+| — | Exact checkout note copy? | **"Delivery fee is not included. The mode of delivery will be discussed after your order, depending on the preferred method you choose."** (cleaned up from the client's draft, typos fixed). |
+| — | Where does the note appear? | **Checkout only**, in the Delivery section under the address field. |
+| — | Is delivery in the amount paid? | **No — confirmed already true** (DECISIONS 2026-11-16). The gateway charges `amountDueNowMinor` (goods only, or the pre-order deposit); `deliveryTotalMinor` is stored for the back office and never charged. |
+| — | Where is the address shown? | Order confirmation page, track-order page, admin order detail, admin CSV export, customer and admin order emails. Legacy orders without an address fall back to the city/region/country line. |
+
+
+## 2026-12-10 — Support contact inside the checkout note
+
+| # | Question | Decision |
+|---|----------|----------|
+| — | Where do checkout enquiries go? | Inside the delivery-fee note: "Questions about your order? Chat on WhatsApp or call +234 907 546 6201." Both links use the same configured line (`NEXT_PUBLIC_WHATSAPP_NUMBER`). |
+| — | How does the call link behave? | `tel:+2349075466201` — tapping opens the phone dialler with the number pre-filled (client request). |
+| — | Number display format? | `+234 907 546 6201` via `formatSupportNumber` (Nigerian numbers spaced; other countries fall back to the plain international form). |
+| — | Fallback? | If no number is configured, the sentence ends at "…preferred method you choose." — no dead links. |
+
+
+## 2026-12-10 — Homepage promotions (admin-uploaded hero banners)
+
+The client asked for the homepage hero to become admin-managed sale/promo
+banners, with the end-of-year sale artwork as the first banner.
+
+| # | Question | Decision |
+|---|----------|----------|
+| — | Where do promotions live? | A dedicated **Promotions** page in the admin (`/admin/campaigns`), separate from products. Each promotion is one banner: name (admin-only), image description (alt text), desktop image (required), mobile image (optional), link (optional), show/hide, order. |
+| — | One banner vs several? | **Exactly one active promotion renders as a still hero — not a carousel. Two or more render as a carousel** (8 s auto-advance, arrows, dots, pause, swipe). Zero active promotions fall back to the original brand hero. |
+| — | Are promotions obvious on the storefront? | Yes — an active promotion replaces the brand hero at the very top of the homepage and is clickable when a link is set. |
+| — | Desktop vs mobile artwork? | Desktop image required; **mobile image optional**. Without one, phones get a right-focused square crop of the desktop artwork. |
+| — | Accessibility? | Alt text required on upload; non-active slides are `inert`; carousel pauses on hover/focus and honours `prefers-reduced-motion` (no autoplay, no transition); slide changes announced to screen readers. |
+| — | Launch content? | The supplied end-of-year sale artwork seeded as "End of the Year Sale 2026" linking to `/shop` via `npm run seed:campaign` (idempotent). |
+
+
+## 2026-12-10 — Dev server back on port 3000 (Google sign-in fix)
+
+Google admin sign-in failed with `state_not_found` from
+`localhost:3000/api/auth/error`: Sapphire had been moved to port 4000 while
+`AUTH_URL`/`APP_URL` still said `localhost:3000`, so Auth.js built the OAuth
+callback for port 3000 — where the unrelated Layovr app was listening and
+found no state cookie.
+
+| # | Question | Decision |
+|---|----------|----------|
+| — | Which port runs Sapphire in dev? | **Port 3000** (matching `AUTH_URL`, `APP_URL`, and the redirect URI registered in the Google Cloud OAuth client). The Layovr dev server on 3000 was stopped to free the port. |
+| — | How was it fixed? | Stopped Layovr (PID 75362), started Sapphire on 3000. An interim change pointing `AUTH_URL`/`APP_URL` at `:4000` was reverted; `:4000` would have required adding a new redirect URI in Google Cloud Console. |
+| — | What still needs doing? | If Layovr is needed simultaneously, Sapphire must move to another port and `AUTH_URL`/`APP_URL` plus a Google Console redirect URI must be updated together. |
+
+
+## 2026-12-10 — Shorter promotion hero
+
+The client said the homepage sale banner (the promotion carousel) was too tall
+and "did not look good enough".
+
+| # | Question | Decision |
+|---|----------|----------|
+| — | Which hero? | The **promotion carousel** (the active end-of-year-sale banner), not the brand hero. |
+| — | New height? | Mobile **4:3** (was 1:1 — ~293px tall on a 390px phone, was ~390px); desktop **3:1 capped at 480px** (was 2:1 capped at 760px — ~480px on a 1440px screen, was ~720px). `object-cover` crops the slide, so images never distort. |
+| — | Brand hero type size? | **Unchanged** — the "Sapphire Stones" lockup still scales to 96px; only the carousel shrank. |
+
+
+## 2026-12-10 — Admin upload guidance matches the new hero crop
+
+| # | Question | Decision |
+|---|----------|----------|
+| — | What does admin tell the admin to upload? | Desktop banner: **1920 × 640 px (3:1) or larger** (was 2000 × 1000, 2:1); mobile: **1200 × 900 px (4:3)** (was 1200 × 1200 square). The form preview and campaign-list thumbnails now crop at the same ratios so the admin sees the real result (`src/components/admin/campaigns-manager.tsx`). |
+| — | Server validation? | Unchanged — uploads still accept any JPG/PNG/WebP; the ratios are guidance, and `object-cover` crops gracefully. |
