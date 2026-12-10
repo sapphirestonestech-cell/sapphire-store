@@ -114,6 +114,17 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** "12 Bourdillon Road, Ikoyi, Lagos, Nigeria" — address when present. */
+function deliveryAddress(location: {
+  address?: string;
+  cityArea: string;
+  region?: string;
+  country: string;
+}): string {
+  const area = `${location.cityArea}${location.region ? `, ${location.region}` : ""}, ${location.country}`;
+  return location.address ? `${location.address}, ${area}` : area;
+}
+
 export async function sendPasswordResetEmail(
   email: string,
   resetUrl: string,
@@ -226,6 +237,7 @@ export async function sendOrderConfirmationEmail(
     exchangeRate: number;
     items: OrderEmailItem[];
     location: {
+      address?: string;
       cityArea: string;
       region?: string;
       country: string;
@@ -318,7 +330,7 @@ export async function sendOrderConfirmationEmail(
           .join(" · ")
       : null;
 
-  const text = `Hi ${order.customer.name},\n\nYour payment for order ${order.orderNumber} has been verified and your order is confirmed.\n\nItems:\n${textLines}\n\nItems total: ${display(order.subtotalMinor)}\nPaid now: ${fmt(charged.minor, charged.currency)}${conversionNote}${balance}\nDelivery to: ${order.location.cityArea}${order.location.region ? `, ${order.location.region}` : ""}, ${order.location.country}${estimate ? ` (${estimate})` : ""}\n${gateway ? `Paid with: ${gateway}${reference}\n` : ""}\nPlaced: ${dateStr}\n\n${TAGLINE}`;
+  const text = `Hi ${order.customer.name},\n\nYour payment for order ${order.orderNumber} has been verified and your order is confirmed.\n\nItems:\n${textLines}\n\nItems total: ${display(order.subtotalMinor)}\nPaid now: ${fmt(charged.minor, charged.currency)}${conversionNote}${balance}\nDelivery to: ${deliveryAddress(order.location)}${estimate ? ` (${estimate})` : ""}\n${gateway ? `Paid with: ${gateway}${reference}\n` : ""}\nPlaced: ${dateStr}\n\n${TAGLINE}`;
 
   const html = shell(
     `Order ${order.orderNumber} confirmed`,
@@ -328,7 +340,7 @@ export async function sendOrderConfirmationEmail(
      <p style="font-size:16px;font-weight:600;margin:0 0 4px;">Paid now: ${fmt(charged.minor, charged.currency)}</p>
      ${conversionHtml}
      ${balanceHtml}
-     <p style="font-size:13px;color:#8A8178;margin:0 0 4px;">Delivery to: ${escapeHtml(order.location.cityArea)}${order.location.region ? `, ${escapeHtml(order.location.region)}` : ""}, ${escapeHtml(order.location.country)}${estimate ? ` · ${escapeHtml(estimate)}` : ""}</p>
+     <p style="font-size:13px;color:#8A8178;margin:0 0 4px;">Delivery to: ${escapeHtml(deliveryAddress(order.location))}${estimate ? ` · ${escapeHtml(estimate)}` : ""}</p>
      ${gateway ? `<p style="font-size:13px;color:#8A8178;margin:0 0 4px;">Paid with ${gateway}</p>` : ""}
      ${referenceHtml}
      <p style="font-size:13px;color:#8A8178;margin:0 0 20px;">Order ${escapeHtml(order.orderNumber)} · ${dateStr}</p>
@@ -361,7 +373,7 @@ export async function sendAdminNewOrderEmail(
     baseCurrency: "USD" | "NGN";
     exchangeRate: number;
     items: OrderEmailItem[];
-    location: { cityArea: string; region?: string; country: string };
+    location: { address?: string; cityArea: string; region?: string; country: string };
     subtotalMinor: number;
     totalMinor: number;
     amountDueNowMinor: number;
@@ -457,7 +469,7 @@ export async function sendAdminNewOrderEmail(
           .join(" · ")
       : null;
 
-  const text = `New paid order ${order.orderNumber}.\n\nCustomer: ${order.customer.name}\nEmail: ${order.customer.email}\nPhone: ${order.customer.phone}\n\nItems:\n${textLines}\n\nItems total: ${display(order.subtotalMinor)}\nPaid now: ${fmt(charged.minor, charged.currency)}${conversionNote}${dueLater}${deliveryFee}\nPaid with: ${gateway}${reference}\nDelivery to: ${order.location.cityArea}${order.location.region ? `, ${order.location.region}` : ""}, ${order.location.country}${estimate ? ` (${estimate})` : ""}\nPlaced: ${dateStr}\n\nOpen the order: ${orderUrl}`;
+  const text = `New paid order ${order.orderNumber}.\n\nCustomer: ${order.customer.name}\nEmail: ${order.customer.email}\nPhone: ${order.customer.phone}\n\nItems:\n${textLines}\n\nItems total: ${display(order.subtotalMinor)}\nPaid now: ${fmt(charged.minor, charged.currency)}${conversionNote}${dueLater}${deliveryFee}\nPaid with: ${gateway}${reference}\nDelivery to: ${deliveryAddress(order.location)}${estimate ? ` (${estimate})` : ""}\nPlaced: ${dateStr}\n\nOpen the order: ${orderUrl}`;
 
   const html = shell(
     `New paid order ${escapeHtml(order.orderNumber)}`,
@@ -473,7 +485,7 @@ export async function sendAdminNewOrderEmail(
      ${deliveryFeeHtml}
      <p style="font-size:13px;color:#8A8178;margin:0 0 4px;">Paid with ${gateway}${order.paymentReference ? ` · ${escapeHtml(order.paymentReference)}` : ""}</p>
      ${referenceHtml}
-     <p style="font-size:13px;color:#8A8178;margin:0 0 4px;">Delivery to: ${escapeHtml(order.location.cityArea)}${order.location.region ? `, ${escapeHtml(order.location.region)}` : ""}, ${escapeHtml(order.location.country)}${estimate ? ` · ${escapeHtml(estimate)}` : ""}</p>
+     <p style="font-size:13px;color:#8A8178;margin:0 0 4px;">Delivery to: ${escapeHtml(deliveryAddress(order.location))}${estimate ? ` · ${escapeHtml(estimate)}` : ""}</p>
      <p style="font-size:13px;color:#8A8178;margin:0 0 20px;">Order ${escapeHtml(order.orderNumber)} · ${dateStr}</p>
      <a href="${orderUrl}" style="display:inline-block;background:#C9A24B;color:#211D19;text-decoration:none;font-size:15px;font-weight:600;padding:12px 24px;border-radius:999px;">Open in back office</a>
      <p style="font-size:13px;color:#8A8178;line-height:1.6;margin:20px 0 0;">${TAGLINE}</p>`,

@@ -40,6 +40,8 @@ export interface OrderLocationSnapshot {
   country: string;
   region?: string;
   cityArea: string;
+  /** Street address the customer typed at checkout (legacy orders lack it). */
+  address?: string;
   minDays: number;
   maxDays: number;
 }
@@ -206,6 +208,7 @@ const OrderSchema = new Schema<OrderDoc>(
       country: { type: String, required: true },
       region: String,
       cityArea: { type: String, required: true },
+      address: String,
       minDays: { type: Number, required: true },
       maxDays: { type: Number, required: true },
     },

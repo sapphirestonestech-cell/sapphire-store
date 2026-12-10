@@ -12,7 +12,7 @@ import { formatPrice, priceIn } from "@/lib/currency";
 import { SaveForLaterButton } from "@/components/storefront/save-for-later-button";
 import { usePaymentOptions } from "@/components/storefront/use-payment-options";
 import { MOTTO, TAGLINE } from "@/lib/tagline";
-import { SUPPORT_WHATSAPP_MESSAGE, whatsAppUrl } from "@/lib/whatsapp";
+import { SUPPORT_WHATSAPP_MESSAGE, formatSupportNumber, whatsAppNumber, whatsAppUrl } from "@/lib/whatsapp";
 
 interface LocationOption {
   id: string;
@@ -63,6 +63,14 @@ export function CheckoutForm({
   const supportHref = whatsAppUrl(SUPPORT_WHATSAPP_MESSAGE, {
     NEXT_PUBLIC_WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
   });
+  // Same line for calls: tel:+ makes the link open the dialler directly.
+  const supportNumber = whatsAppNumber({
+    NEXT_PUBLIC_WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+  });
+  const supportTelHref = supportNumber ? `tel:+${supportNumber}` : null;
+  const supportDisplay = supportNumber
+    ? formatSupportNumber(supportNumber)
+    : null;
 
   const [locations, setLocations] = useState<LocationOption[]>([]);
   const [locationsError, setLocationsError] = useState<string | null>(null);
@@ -73,6 +81,7 @@ export function CheckoutForm({
   const [phone, setPhone] = useState(prefill?.phone ?? "");
   const [notes, setNotes] = useState("");
   const [locationId, setLocationId] = useState("");
+  const [address, setAddress] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -147,6 +156,10 @@ export function CheckoutForm({
       setError("Choose a delivery location.");
       return;
     }
+    if (!address.trim()) {
+      setError("Enter your delivery address.");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
@@ -160,6 +173,7 @@ export function CheckoutForm({
           })),
           customer: { name, email, phone, notes },
           locationId: location.id,
+          address,
           currency,
         }),
       });
@@ -318,6 +332,50 @@ export function CheckoutForm({
                 ))}
               </select>
             </label>
+            <label className="mt-4 block">
+              <span className="text-body font-medium">Delivery address</span>
+              <textarea
+                required
+                rows={2}
+                maxLength={300}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Street, building, landmark"
+                autoComplete="street-address"
+                className="mt-1.5 w-full rounded-md border border-border-subtle bg-card p-4 text-body text-primary"
+              />
+            </label>
+            <p className="mt-3 rounded-md border border-border-subtle bg-accent-wash/30 p-3 text-body text-muted">
+              Delivery fee is not included. The mode of delivery will be
+              discussed after your order, depending on the preferred method you
+              choose.
+              {supportHref || supportTelHref ? (
+                <>
+                  {" "}
+                  Questions about your order?{" "}
+                  {supportHref ? (
+                    <a
+                      href={supportHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-accent-strong underline underline-offset-2"
+                    >
+                      Chat on WhatsApp
+                    </a>
+                  ) : null}
+                  {supportHref && supportTelHref ? " or " : null}
+                  {supportTelHref ? (
+                    <a
+                      href={supportTelHref}
+                      className="font-medium text-accent-strong underline underline-offset-2"
+                    >
+                      call {supportDisplay}
+                    </a>
+                  ) : null}
+                  .
+                </>
+              ) : null}
+            </p>
             {locationsError ? (
               <p className="mt-2 text-body text-danger">
                 {locationsError}
@@ -528,6 +586,7 @@ export function CheckoutForm({
             disabled={
               submitting ||
               !location ||
+              !address.trim() ||
               items.length === 0 ||
               !gateway ||
               !options

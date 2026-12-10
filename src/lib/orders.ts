@@ -31,6 +31,8 @@ export interface PlaceOrderInput {
   items: unknown;
   customer: unknown;
   locationId: unknown;
+  /** Free-text street address the customer typed at checkout. */
+  address: unknown;
   currency: unknown;
   /** Signed-in customer id (server-derived; never taken from the client). */
   customerId?: string;
@@ -83,6 +85,25 @@ function parseCustomer(raw: unknown): {
   return { name, email, phone, notes: notes || undefined };
 }
 
+const ADDRESS_MAX = 300;
+
+/**
+ * The customer's own delivery address (ProductReq.md §10 Step 1). Collapse
+ * runs of whitespace so a pasted address stays tidy, and cap the length so
+ * nothing huge reaches the order document.
+ */
+export function parseDeliveryAddress(raw: unknown): string {
+  const address =
+    typeof raw === "string" ? raw.trim().replace(/\s+/g, " ") : "";
+  if (!address) throw new OrderError("Enter your delivery address.");
+  if (address.length > ADDRESS_MAX) {
+    throw new OrderError(
+      `Keep your delivery address under ${ADDRESS_MAX} characters.`,
+    );
+  }
+  return address;
+}
+
 function makeOrderNumber(): string {
   const d = new Date();
   const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(
@@ -102,6 +123,7 @@ function makeOrderNumber(): string {
 export async function placeOrder(input: PlaceOrderInput): Promise<OrderDoc> {
   const items = parseItems(input.items);
   const customer = parseCustomer(input.customer);
+  const address = parseDeliveryAddress(input.address);
   const currency: Currency = input.currency === "NGN" ? "NGN" : "USD";
   const locationId = typeof input.locationId === "string" ? input.locationId : "";
   if (!OBJECT_ID_RE.test(locationId)) {
@@ -195,6 +217,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<OrderDoc> {
       country: location.country,
       region: location.region,
       cityArea: location.cityArea,
+      address,
       minDays: location.minDays,
       maxDays: location.maxDays,
     },

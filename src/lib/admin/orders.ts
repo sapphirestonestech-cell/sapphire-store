@@ -378,7 +378,12 @@ export function ordersToCsv(orders: OrderDoc[]): string {
       order.customer.name,
       order.customer.email,
       order.customer.phone,
-      [order.location.cityArea, order.location.region, order.location.country]
+      [
+        order.location.address,
+        order.location.cityArea,
+        order.location.region,
+        order.location.country,
+      ]
         .filter(Boolean)
         .join(", "),
       order.items

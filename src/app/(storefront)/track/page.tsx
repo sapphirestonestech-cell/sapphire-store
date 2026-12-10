@@ -331,6 +331,7 @@ function Summary({ order }: { order: OrderDoc }) {
         <div className="flex justify-between gap-4">
           <dt className="text-muted">Destination</dt>
           <dd className="text-right">
+            {location.address ? `${location.address}, ` : ""}
             {location.cityArea}
             {location.region ? `, ${location.region}` : ""},{" "}
             {location.country}

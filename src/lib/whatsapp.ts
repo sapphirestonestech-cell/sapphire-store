@@ -45,3 +45,15 @@ export function whatsAppUrl(
   if (!number) return null;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
+
+/**
+ * Human-readable form of the support line, e.g. "+234 907 546 6201".
+ * Nigerian numbers get the familiar spacing; anything else falls back to the
+ * plain international form so an unknown country is never mis-grouped.
+ */
+export function formatSupportNumber(international: string): string {
+  if (/^234\d{10}$/.test(international)) {
+    return `+234 ${international.slice(3, 6)} ${international.slice(6, 9)} ${international.slice(9)}`;
+  }
+  return `+${international}`;
+}

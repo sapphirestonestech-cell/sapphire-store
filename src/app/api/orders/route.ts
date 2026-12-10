@@ -25,6 +25,7 @@ export async function POST(request: Request) {
       items: payload.items,
       customer: payload.customer,
       locationId: payload.locationId,
+      address: payload.address,
       currency: payload.currency,
       customerId,
     });

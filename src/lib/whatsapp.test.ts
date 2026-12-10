@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   SUPPORT_WHATSAPP_MESSAGE,
+  formatSupportNumber,
   normalizeWhatsAppNumber,
   whatsAppNumber,
   whatsAppUrl,
@@ -21,6 +22,16 @@ describe("normalizeWhatsAppNumber", () => {
     expect(normalizeWhatsAppNumber("")).toBeNull();
     expect(normalizeWhatsAppNumber("123")).toBeNull();
     expect(normalizeWhatsAppNumber("1234567890123456")).toBeNull();
+  });
+});
+
+describe("formatSupportNumber", () => {
+  it("formats Nigerian numbers with the familiar spacing", () => {
+    expect(formatSupportNumber("2349075466201")).toBe("+234 907 546 6201");
+  });
+
+  it("leaves other country codes ungrouped", () => {
+    expect(formatSupportNumber("14155552671")).toBe("+14155552671");
   });
 });
 

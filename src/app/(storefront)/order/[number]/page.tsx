@@ -161,7 +161,9 @@ async function OrderDetail({ params }: PageProps) {
           </h2>
           <div className="space-y-4 rounded-md bg-card p-5 shadow-card">
             <p className="text-body text-primary">
-              <span className="font-medium">To:</span> {location.cityArea}
+              <span className="font-medium">To:</span>{" "}
+              {location.address ? `${location.address}, ` : ""}
+              {location.cityArea}
               {location.region ? `, ${location.region}` : ""}, {location.country}
             </p>
             <ul className="space-y-3">
@@ -232,6 +234,7 @@ async function OrderDetail({ params }: PageProps) {
             <p className="text-body text-muted">{order.customer.phone}</p>
             <p className="text-body text-muted">{order.customer.email}</p>
             <p className="mt-2 text-body text-muted">
+              {location.address ? `${location.address}, ` : ""}
               {location.cityArea}
               {location.region ? `, ${location.region}` : ""}, {location.country}
             </p>

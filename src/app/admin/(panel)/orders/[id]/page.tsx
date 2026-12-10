@@ -132,6 +132,9 @@ export default async function AdminOrderDetailPage({
                 </div>
                 <div>
                   <p className="text-label text-muted">Delivery location</p>
+                  {order.location.address ? (
+                    <p className="text-body">{order.location.address}</p>
+                  ) : null}
                   <p className="text-body">
                     {order.location.cityArea}
                     {order.location.region ? `, ${order.location.region}` : ""},{" "}
