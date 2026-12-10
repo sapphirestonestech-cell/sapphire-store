@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "images": "tsx scripts/generate-images.ts",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "seed:campaign": "tsx scripts/seed-campaign.ts"
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^12.0.0",

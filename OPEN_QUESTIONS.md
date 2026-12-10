@@ -119,3 +119,9 @@ accounts), deferring the payment gateways, and the admin gateway toggle UI
   so nothing looks broken — but the documented 5% reduction is actually 3%.
   Confirm the intended value; one rule should be removed. (Found during the
   2026-10-20 mobile pass; left untouched.)
+- **Mobile artwork for the end-of-year sale banner (non-blocking):** the
+  supplied 1280×640 artwork is shown on phones as a right-focused square
+  crop, which keeps "SALE · 10% OFF" prominent but trims part of the
+  "SAPPHIRE STONES" wordmark. Ask the client whether to upload a dedicated
+  square mobile image (the Promotions form supports one) or keep the
+  automatic crop.

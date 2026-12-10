@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/logo";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
+  { href: "/admin/campaigns", label: "Promotions", icon: "promotions" },
   { href: "/admin/products", label: "Products", icon: "products" },
   { href: "/admin/categories", label: "Categories", icon: "categories" },
   { href: "/admin/orders", label: "Orders", icon: "orders" },
@@ -34,6 +35,16 @@ function NavIcon({ name }: { name: string }) {
           <rect x="13" y="4" width="7" height="7" rx="2" />
           <rect x="4" y="13" width="7" height="7" rx="2" />
           <rect x="13" y="13" width="7" height="7" rx="2" />
+        </svg>
+      );
+    case "promotions":
+      return (
+        <svg {...common}>
+          <path
+            d="M4 10v4a1 1 0 001 1h2l4 3V6L7 9H5a1 1 0 00-1 1z"
+            strokeLinejoin="round"
+          />
+          <path d="M14 8.5a4 4 0 010 7M17 5.5a8 8 0 010 13" strokeLinecap="round" />
         </svg>
       );
     case "products":

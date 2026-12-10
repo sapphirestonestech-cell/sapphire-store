@@ -27,7 +27,12 @@ export async function GET(request: Request) {
 
   const requested = new URL(request.url).searchParams.get("folder");
   const timestamp = Math.round(Date.now() / 1000);
-  const folder = requested === "email" ? "sapphire/email" : "sapphire/products";
+  const folder =
+    requested === "email"
+      ? "sapphire/email"
+      : requested === "campaigns"
+        ? "sapphire/campaigns"
+        : "sapphire/products";
   const signature = cloudinary.utils.api_sign_request(
     { timestamp, folder },
     apiSecret,

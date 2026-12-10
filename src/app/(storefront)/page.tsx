@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Hero } from "@/components/storefront/hero";
+import { PromoHero } from "@/components/storefront/promo-hero";
 import { WhyUs } from "@/components/storefront/category-pills";
 import {
   BrowseChips,
@@ -121,7 +122,9 @@ export default function HomePage({
 }) {
   return (
     <>
-      <Hero />
+      <Suspense fallback={<Hero />}>
+        <PromoHero />
+      </Suspense>
 
       {/* Breathing room between the hero band and the browse section
           (client instruction, 2026-11-10); matches the spacer pattern used

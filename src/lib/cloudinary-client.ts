@@ -1,4 +1,4 @@
-export type CloudinaryFolder = "products" | "email";
+export type CloudinaryFolder = "products" | "email" | "campaigns";
 
 export interface UploadSignature {
   cloudName: string;
