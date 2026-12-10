@@ -153,7 +153,7 @@ export function CheckoutForm({
     e.preventDefault();
     setError(null);
     if (!location) {
-      setError("Choose a delivery location.");
+      setError("Choose a delivery city.");
       return;
     }
     if (!address.trim()) {
@@ -311,7 +311,7 @@ export function CheckoutForm({
               Delivery
             </legend>
             <label className="mt-4 block">
-              <span className="text-body font-medium">Delivery location</span>
+              <span className="text-body font-medium">Delivery city</span>
               <select
                 required
                 value={locationId}
@@ -323,7 +323,7 @@ export function CheckoutForm({
                     ? "Loading locations…"
                     : locations.length === 0
                       ? "No locations available"
-                      : "Choose your location"}
+                      : "Choose your city"}
                 </option>
                 {locations.map((loc) => (
                   <option key={loc.id} value={loc.id}>
@@ -408,7 +408,7 @@ export function CheckoutForm({
               </ul>
             ) : (
               <p className="mt-3 text-body text-muted">
-                Choose your location to see the delivery estimate.
+                Choose your city to see the delivery estimate.
               </p>
             )}
           </fieldset>
@@ -468,7 +468,7 @@ export function CheckoutForm({
             </dl>
           ) : (
             <p className="border-t border-border-subtle pt-4 text-body text-muted">
-              Total shown once you choose a location.
+              Total shown once you choose a city.
             </p>
           )}
 

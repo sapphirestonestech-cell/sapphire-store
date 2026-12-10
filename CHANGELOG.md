@@ -1653,3 +1653,18 @@ clean on all three files.
 
 - `npm run typecheck` clean; `npm run lint` clean apart from the pre-existing
   `src/lib/email/queue.ts` warning.
+
+
+## 2026-12-10 — "Delivery city" wording at checkout
+
+### Changed
+
+- The checkout label "Delivery location" is now **"Delivery city"**, with the
+  empty option ("Choose your city"), the estimate hint, the total hint and the
+  validation error matching (`src/components/storefront/checkout-form.tsx`).
+  Admin pages keep the "Delivery location" wording.
+
+### Verified
+
+- `npm run typecheck` clean; rendered checkout HTML on the dev server shows
+  the new wording with none of the old strings.
