@@ -592,3 +592,10 @@ and "did not look good enough".
 |---|----------|----------|
 | — | What does admin tell the admin to upload? | Desktop banner: **1920 × 640 px (3:1) or larger** (was 2000 × 1000, 2:1); mobile: **1200 × 900 px (4:3)** (was 1200 × 1200 square). The form preview and campaign-list thumbnails now crop at the same ratios so the admin sees the real result (`src/components/admin/campaigns-manager.tsx`). |
 | — | Server validation? | Unchanged — uploads still accept any JPG/PNG/WebP; the ratios are guidance, and `object-cover` crops gracefully. |
+
+
+## 2026-12-11 — WhatsApp button raised on phones
+
+| # | Question | Decision |
+|---|----------|----------|
+| — | The floating WhatsApp button covered the checkout "Place order" button at the bottom of the page on phones. Fix? | **Move the button up** (client's choice of three options): on phones it now floats 96px from the bottom (`bottom-24`), clearing a 48px CTA plus page padding. Desktop keeps its original corner position (`md:bottom-6`). |

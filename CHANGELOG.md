@@ -1668,3 +1668,17 @@ clean on all three files.
 
 - `npm run typecheck` clean; rendered checkout HTML on the dev server shows
   the new wording with none of the old strings.
+
+
+## 2026-12-11 — WhatsApp button raised on phones
+
+### Changed
+
+- The floating WhatsApp support button sits 96px from the bottom on phones
+  (`bottom-24`, was 20px) so it no longer covers the checkout "Place order"
+  button at the end of the page; desktop position unchanged
+  (`src/components/support/whatsapp-fab.tsx`).
+
+### Verified
+
+- `npm run typecheck` clean; rendered storefront HTML carries the new offset.

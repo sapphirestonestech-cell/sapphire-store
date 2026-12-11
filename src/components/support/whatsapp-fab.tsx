@@ -7,6 +7,10 @@ import { SUPPORT_WHATSAPP_MESSAGE, whatsAppUrl } from "@/lib/whatsapp";
  * accent (DESIGN.md §2.4) rather than WhatsApp's green so the storefront keeps
  * a single brand accent; the glyph is the recognisable WhatsApp mark.
  * Hidden when no number is configured, rather than linking nowhere.
+ *
+ * On phones it floats above the bottom CTA zone (client report, 2026-12-11:
+ * it covered the checkout "Place order" button at the end of the page — a
+ * 48px button plus page padding needs ~96px of clearance).
  */
 export function WhatsAppFab() {
   const href = whatsAppUrl(SUPPORT_WHATSAPP_MESSAGE, {
@@ -20,7 +24,7 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with support on WhatsApp"
-      className="fixed bottom-5 right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-4 text-accent-contrast shadow-float transition-colors duration-150 hover:bg-accent/90 focus-visible:outline-accent-contrast md:bottom-6 md:right-6"
+      className="fixed bottom-24 right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-4 text-accent-contrast shadow-float transition-colors duration-150 hover:bg-accent/90 focus-visible:outline-accent-contrast md:bottom-6 md:right-6"
     >
       <svg
         aria-hidden="true"
